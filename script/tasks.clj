@@ -46,6 +46,11 @@
 (defn- test-path   [y d] (format "test/aoc/%s/d%s_test.clj" y (zero-pad-str d)))
 (defn- input-path  [y d] (format "resources/inputs/%s/d%s.txt" y (zero-pad-str d)))
 
+(defn spit-with-parents [path content & opts]
+  (when-let [parent (fs/parent path)]
+    (fs/create-dirs parent))
+  (apply spit (str path) content opts))
+
 (defn template-day
   "Create stub clj and test file for given day, from template."
   [{:keys [y d] :or {y current-year d current-day}}]
@@ -54,10 +59,10 @@
         out-test (test-path y d)]
     (if (fs/exists? out-source)
       (println (format "Create '%s' failed, file already exists." out-source))
-      (spit out-source (render-file "templates/src.clj" {:year y :day d0})))
+      (spit-with-parents out-source (render-file "templates/src.clj" {:year y :day d0})))
     (if (fs/exists? out-test)
       (println (format "Create '%s' failed, file already exists." out-test))
-      (spit out-test (render-file "templates/test.clj" {:year y :day d0})))))
+      (spit-with-parents out-test (render-file "templates/test.clj" {:year y :day d0})))))
 
 (defn download-input
   "Download the problem input for given day, and save to correct path."
@@ -65,7 +70,7 @@
   (let [dest (input-path y d)]
     (if (fs/exists? dest)
       (println (format "Create '%s' failed, file already exists." dest))
-      (spit dest (:body (curl/get (input-url y d) headers))))))
+      (spit-with-parents dest (:body (curl/get (input-url y d) headers))))))
 
 (defn- save-badge
   "Create badge with year label and star count, and save to file."
@@ -73,7 +78,7 @@
   (let [path  (str "img/" label ".svg")
         params (merge {"label" label, "message" stars} badge-style)
         badge (:body (curl/get badge-url {:query-params params}))]
-    (spit path badge)))
+    (spit-with-parents path badge)))
 
 (defn update-badges [arg]
   (let [parsed     (-> (str aoc-url "/events")
