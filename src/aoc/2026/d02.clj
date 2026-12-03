@@ -30,4 +30,4 @@
                         (assoc :cur k))
                     acc))
                 {:sum 0 :cur \r}
-                (conj (butlast (reverse waypts)) \r))))
+                (conj (reverse (rest waypts)) \r))))
